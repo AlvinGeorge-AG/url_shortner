@@ -16,6 +16,7 @@ dependencies = [
     "upstash-redis==1.10.0",
     "validators==0.36.0",
     "sqlalchemy==2.0.36",
+    "psycopg2-binary==2.9.10",
 ]
 
 [tool.setuptools]
