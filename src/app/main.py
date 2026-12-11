@@ -1,0 +1,53 @@
+import os
+
+import validators
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
+from pydantic import BaseModel
+from services import schemas
+from services.database import engine, get_db
+from services.url_redirector import get_url
+from services.url_shortner import create_short_url
+from sqlalchemy.orm import Session
+from upstash_redis import Redis
+
+load_dotenv()
+
+schemas.Base.metadata.create_all(bind=engine)
+
+app = FastAPI()
+redis = Redis.from_env()
+
+SECRET_KEY = os.environ["SECRET_KEY"]
+
+
+class RequestBody(BaseModel):
+    code: str
+    long_url: str
+    custom_alias: str | None = None
+
+
+@app.get("/")
+async def index():
+    return "Welcome to URL Shortener!"
+
+
+@app.post("/shorten")
+async def shorten(body: RequestBody, db: Session = Depends(get_db)):
+    isvalid = validators.url(body.long_url)
+    if not isvalid:
+        raise HTTPException(status_code=422, detail="Not a valid url.")
+
+    return create_short_url(redis, body, SECRET_KEY, db)
+
+
+@app.get("/{code}")
+def redirect(code, db: Session = Depends(get_db)):
+    longurl = get_url(redis, code, db)
+    if longurl == None:
+        raise HTTPException(
+            status_code=404,
+            detail="Code not found no such mapping please create a link first!",
+        )
+    return RedirectResponse(url=longurl, status_code=302)
