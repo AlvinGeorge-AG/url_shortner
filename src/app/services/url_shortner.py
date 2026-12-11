@@ -2,7 +2,7 @@ import hashlib
 import hmac
 
 from fastapi import HTTPException
-from services.schemas import url_mapping
+from .schemas import url_mapping
 
 ROUNDS = 5
 

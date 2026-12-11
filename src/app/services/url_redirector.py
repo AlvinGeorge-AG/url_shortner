@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from services.schemas import url_mapping
+from .schemas import url_mapping
 
 
 def get_url(redis, code: str, db) -> str | None:

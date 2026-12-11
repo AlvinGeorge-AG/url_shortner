@@ -5,10 +5,10 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
-from services import schemas
-from services.database import engine, get_db
-from services.url_redirector import get_url
-from services.url_shortner import create_short_url
+from app.services import schemas
+from app.services.database import engine, get_db
+from app.services.url_redirector import get_url
+from app.services.url_shortner import create_short_url
 from sqlalchemy.orm import Session
 from upstash_redis import Redis
 

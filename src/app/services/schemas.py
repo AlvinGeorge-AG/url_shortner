@@ -1,6 +1,6 @@
 import datetime
 
-from services.database import Base
+from .database import Base
 from sqlalchemy import Column, DateTime, Integer, String
 
 
