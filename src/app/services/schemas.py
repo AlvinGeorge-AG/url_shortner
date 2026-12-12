@@ -1,7 +1,8 @@
 import datetime
 
-from .database import Base
 from sqlalchemy import Column, DateTime, Integer, String
+
+from .database import Base
 
 
 class url_mapping(Base):
@@ -10,3 +11,4 @@ class url_mapping(Base):
     code = Column(String, index=True, unique=True)
     long_url = Column(String)
     created_at = Column(DateTime, default=datetime.datetime.now)
+    expire_at = Column(DateTime)

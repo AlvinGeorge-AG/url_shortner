@@ -1,16 +1,18 @@
 import os
+from datetime import datetime
 
 import validators
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+from upstash_redis import Redis
+
 from app.services import schemas
 from app.services.database import engine, get_db
 from app.services.url_redirector import get_url
 from app.services.url_shortner import create_short_url
-from sqlalchemy.orm import Session
-from upstash_redis import Redis
 
 load_dotenv()
 
@@ -26,6 +28,7 @@ class RequestBody(BaseModel):
     code: str
     long_url: str
     custom_alias: str | None = None
+    expire_at: datetime
 
 
 @app.get("/")

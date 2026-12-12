@@ -1,7 +1,10 @@
 import hashlib
 import hmac
+from datetime import datetime
 
+from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException
+
 from .schemas import url_mapping
 
 ROUNDS = 5
@@ -53,7 +56,14 @@ def create_short_url(redis, body, SECRET_KEY: str, db):
             raise HTTPException(
                 status_code=409, detail="Custom alias is taken try another one."
             )
-        redis.set(f"shorturl:{body.custom_alias}", body.long_url)
+        new_mapping = url_mapping(
+            code=body.custom_alias,
+            long_url=body.long_url,
+            expire_at=body.expire_at or datetime.now() + relativedelta(years=1),
+        )
+        db.add(new_mapping)
+        db.commit()
+        db.refresh(new_mapping)
         return body.custom_alias
 
     # If no alias provided
@@ -67,7 +77,9 @@ def create_short_url(redis, body, SECRET_KEY: str, db):
     code = base62_encode(scrambled_number)
     # Store the mapping
     # Cache Aside Approach
-    new_mapping = url_mapping(code=code, long_url=body.long_url)
+    new_mapping = url_mapping(
+        code=code.lower(), long_url=body.long_url, expire_at=body.expire_at
+    )
     db.add(new_mapping)
     db.commit()
     db.refresh(new_mapping)
