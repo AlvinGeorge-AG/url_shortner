@@ -47,6 +47,8 @@ async def shorten(body: RequestBody, db: Session = Depends(get_db)):
 
 @app.get("/{code}")
 def redirect(code, db: Session = Depends(get_db)):
+    if code=="":
+        return None
     longurl = get_url(redis, code, db)
     if longurl == None:
         raise HTTPException(

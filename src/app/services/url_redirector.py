@@ -10,7 +10,10 @@ def get_url(redis, code: str, db) -> str | None:
 
     result = redis.get(f"shorturl:{code}")
     row = db.query(url_mapping).filter(url_mapping.code == code).first()
-
+    if row is None:
+        raise HTTPException(
+            status_code=404, detail=f"Short code {code} not found in database."
+        )
     Now = datetime.now(timezone.utc)
     expire_at = row.expire_at
     if expire_at.tzinfo is None:

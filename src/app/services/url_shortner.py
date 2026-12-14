@@ -78,7 +78,9 @@ def create_short_url(redis, body, SECRET_KEY: str, db):
     # Store the mapping
     # Cache Aside Approach
     new_mapping = url_mapping(
-        code=code.lower(), long_url=body.long_url, expire_at=body.expire_at
+        code=code.lower(),
+        long_url=body.long_url,
+        expire_at=body.expire_at or datetime.now() + relativedelta(years=1),
     )
     db.add(new_mapping)
     db.commit()
