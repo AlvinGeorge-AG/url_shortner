@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException
@@ -8,6 +9,7 @@ from fastapi import HTTPException
 from .schemas import url_mapping
 
 ROUNDS = 5
+IST = ZoneInfo("Asia/Kolkata")
 
 
 def round_function(right_part, round_number, SECRET_KEY) -> int:
@@ -80,7 +82,7 @@ def create_short_url(redis, body, SECRET_KEY: str, db):
     new_mapping = url_mapping(
         code=code,
         long_url=body.long_url,
-        expire_at=body.expire_at or datetime.now() + relativedelta(years=1),
+        expire_at=body.expire_at or datetime.now(IST) + relativedelta(years=1),
     )
     db.add(new_mapping)
     db.commit()
