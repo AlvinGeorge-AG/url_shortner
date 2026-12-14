@@ -74,11 +74,11 @@ def create_short_url(redis, body, SECRET_KEY: str, db):
 
     scrambled_number = feistel_permutation(url_id, SECRET_KEY)
     # get the code
-    code = base62_encode(scrambled_number)
+    code = base62_encode(scrambled_number).lower()
     # Store the mapping
     # Cache Aside Approach
     new_mapping = url_mapping(
-        code=code.lower(),
+        code=code,
         long_url=body.long_url,
         expire_at=body.expire_at or datetime.now() + relativedelta(years=1),
     )
@@ -86,5 +86,5 @@ def create_short_url(redis, body, SECRET_KEY: str, db):
     db.commit()
     db.refresh(new_mapping)
 
-    print(f"short code created : {code.lower()} => {body.long_url}")
+    print(f"short code created : {code} => {body.long_url}")
     return code
