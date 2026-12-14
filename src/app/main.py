@@ -25,7 +25,6 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 
 
 class RequestBody(BaseModel):
-    code: str
     long_url: str
     custom_alias: str | None = None
     expire_at: datetime
@@ -47,7 +46,7 @@ async def shorten(body: RequestBody, db: Session = Depends(get_db)):
 
 @app.get("/{code}")
 def redirect(code, db: Session = Depends(get_db)):
-    if code=="":
+    if code == "":
         return None
     longurl = get_url(redis, code, db)
     if longurl == None:
