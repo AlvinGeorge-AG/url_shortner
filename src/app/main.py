@@ -27,7 +27,7 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 class RequestBody(BaseModel):
     long_url: str
     custom_alias: str | None = None
-    expire_at: datetime
+    expire_at: datetime | None = None
 
 
 @app.get("/")
