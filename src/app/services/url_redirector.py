@@ -35,7 +35,7 @@ def get_url(redis, code: str, db) -> str | None:
 
     result = json.loads(result)
 
-    if Now >= result[1]:
+    if Now >= datetime.fromisoformat(result[1]):
         row = db.query(url_mapping).filter(url_mapping.code == code).first()
         db.delete(row)
         db.commit()
