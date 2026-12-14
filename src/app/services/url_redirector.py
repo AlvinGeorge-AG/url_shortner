@@ -10,29 +10,23 @@ IST = ZoneInfo("Asia/Kolkata")
 
 
 def get_url(redis, code: str, db) -> str | None:
+    Now = datetime.now(IST).replace(tzinfo=None)
 
     result = redis.get(f"shorturl:{code}")
-    row = db.query(url_mapping).filter(url_mapping.code == code).first()
-    if row is None:
-        raise HTTPException(
-            status_code=404, detail=f"Short code {code} not found in database."
-        )
-    Now = datetime.now(IST).replace(tzinfo=None)
-    expire_at = row.expire_at
 
-    print(f"now={Now} \n expire_at={expire_at}")
-    if Now >= expire_at:
-        db.delete(row)
-        db.commit()
-        if not result:
-            redis.delete(f"shorturl:{code}")
-        raise HTTPException(status_code=404, detail="The url has expired")
-
-    if result == None:
+    if not result:
+        row = db.query(url_mapping).filter(url_mapping.code == code).first()
         if row is None:
             raise HTTPException(
-                status_code=404, detail="Short code not found in database."
+                status_code=404, detail=f"Short code {code} not found in database."
             )
+        expire_at = row.expire_at
+
+        if Now >= expire_at:
+            db.delete(row)
+            db.commit()
+            redis.delete(f"shorturl:{code}")
+            raise HTTPException(status_code=404, detail="The url has expired")
 
         # Cache Aside LookUP
         value = json.dumps([row.long_url, row.expire_at.isoformat()])
@@ -40,4 +34,12 @@ def get_url(redis, code: str, db) -> str | None:
         return row.long_url
 
     result = json.loads(result)
+
+    if Now >= result[1]:
+        row = db.query(url_mapping).filter(url_mapping.code == code).first()
+        db.delete(row)
+        db.commit()
+        redis.delete(f"shorturl:{code}")
+        raise HTTPException(status_code=404, detail="The url has expired")
+
     return result[0]
