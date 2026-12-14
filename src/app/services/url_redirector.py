@@ -1,9 +1,12 @@
 import json
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 
 from .schemas import url_mapping
+
+IST = ZoneInfo("Asia/Kolkata")
 
 
 def get_url(redis, code: str, db) -> str | None:
@@ -14,10 +17,8 @@ def get_url(redis, code: str, db) -> str | None:
         raise HTTPException(
             status_code=404, detail=f"Short code {code} not found in database."
         )
-    Now = datetime.now(timezone.utc)
+    Now = datetime.now(IST)
     expire_at = row.expire_at
-    if expire_at.tzinfo is None:
-        expire_at = expire_at.replace(tzinfo=timezone.utc)
 
     print(f"now={Now} \n expire_at={expire_at}")
     if Now >= expire_at:

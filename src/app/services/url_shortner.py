@@ -61,7 +61,7 @@ def create_short_url(redis, body, SECRET_KEY: str, db):
         new_mapping = url_mapping(
             code=body.custom_alias,
             long_url=body.long_url,
-            expire_at=body.expire_at or datetime.now() + relativedelta(years=1),
+            expire_at=body.expire_at or datetime.now(IST) + relativedelta(years=1),
         )
         db.add(new_mapping)
         db.commit()
