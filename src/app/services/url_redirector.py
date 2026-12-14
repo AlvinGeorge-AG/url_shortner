@@ -17,7 +17,7 @@ def get_url(redis, code: str, db) -> str | None:
         raise HTTPException(
             status_code=404, detail=f"Short code {code} not found in database."
         )
-    Now = datetime.now(IST)
+    Now = datetime.now(IST).replace(tzinfo=None)
     expire_at = row.expire_at
 
     print(f"now={Now} \n expire_at={expire_at}")

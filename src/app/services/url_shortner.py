@@ -31,7 +31,7 @@ def feistel_permutation(number: int, SECRET_KEY: str) -> int:
         left = new_left
         right = new_right
 
-    return (left << 8) | right
+    return (left << 16) | right
 
 
 def base62_encode(num: int) -> str:
